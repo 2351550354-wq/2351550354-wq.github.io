@@ -92,18 +92,54 @@ function turnPage(direction) {
   }
 }
 
+function animateEvidenceEntry(content) {
+  for (const table of content.querySelectorAll('.result-table table')) {
+    const stagger = Math.min(115,950/Math.max(1,table.rows.length-1));
+    Array.from(table.rows).forEach((row,index)=>{
+      row.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0)'}],
+        {delay:index*stagger,duration:230,fill:'backwards',easing:'ease-out'});
+    });
+  }
+
+  const pies = [...content.querySelectorAll('.survey-pie')];
+  if (!pies.length) return;
+  const setSweep = angle => {
+    for (const pie of pies) {
+      pie.style.maskImage = `conic-gradient(from 0deg, #000 0deg ${angle}deg, transparent ${angle}deg 360deg)`;
+    }
+  };
+  const started = performance.now();
+  const duration = 900;
+  function sweep(now) {
+    if (!content.isConnected) return;
+    const progress = (now-started)/duration;
+    if (progress>=1) {
+      for (const pie of pies) pie.style.removeProperty('mask-image');
+      return;
+    }
+    setSweep(360*Math.max(0,progress));
+    requestAnimationFrame(sweep);
+  }
+  setSweep(0);
+  requestAnimationFrame(sweep);
+}
+
 function go(n) {
   const previous = state.screen;
   const subtitle = main.querySelector('.eyebrow')?.textContent.trim();
   state.screen = n;
   render();
-  if (!audience && n!==previous && !reducedMotion.matches
-      && subtitle!==main.querySelector('.eyebrow')?.textContent.trim()) {
-    const forward = lectureOrder.indexOf(n)>=lectureOrder.indexOf(previous);
-    main.querySelector('.slide-content').animate(
-      [{opacity:.7,transform:forward?'translateX(8px)':'translateX(-8px)'},{opacity:1,transform:'none'}],
-      {duration:180,easing:'ease-out'}
-    );
+  if (!audience && n!==previous && !reducedMotion.matches) {
+    const content = main.querySelector('.slide-content');
+    content.dataset.evidenceEntry = '';
+    animateEvidenceEntry(content);
+    if (subtitle!==main.querySelector('.eyebrow')?.textContent.trim()) {
+      const forward = lectureOrder.indexOf(n)>=lectureOrder.indexOf(previous);
+      content.animate(
+        [{opacity:.7,transform:forward?'translateX(8px)':'translateX(-8px)'},{opacity:1,transform:'none'}],
+        {duration:180,easing:'ease-out'}
+      );
+    }
   }
   main.focus({preventScroll:true});
   window.scrollTo(0,0);
@@ -162,7 +198,7 @@ function updatePresentationNavigation() {
 
 function render(){let n=state.screen;main.classList.toggle('lecture-main',n>=7);const active=n===0?0:n===5?5:n===7?7:n>=8&&n<=11?8:n===12?12:n>=13?resultSection(n):-1;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',Number(b.dataset.go)===active));document.querySelector('#steps').innerHTML=n>=13?`<span class="lecture-position">${resultSlides.indexOf(n)+1} / ${resultSlides.length} · ${resultTitles[resultSection(n)]}</span>`:n>=7?`<span class="lecture-position">${theorySlides.indexOf(n)+1} / ${theorySlides.length} · 文献与理论</span>`:Array.from({length:6},(_,i)=>`<span class="${i===n?'on':''}"></span>`).join('');
 if(n===0)main.innerHTML=`<div class="hero"><section><p class="eyebrow">A small test of understanding</p><h1>我以为，<br>我<em>会了。</em></h1><p class="lede">看完一段清楚的解释，我们常常觉得自己懂了。<br>把解释收起来，再试一次呢。</p>${audience?button('先来试一试','start'):button('开始汇报','research')}${!audience?'<div class="demo-link"><button class="quiet" data-action="start">大屏演示小游戏</button></div>':''}<p class="meta">约 3–5 分钟 · 两道小题 · 无需登录</p></section><div class="art" aria-hidden="true"><div class="orbit"></div><div class="sheet back"><small>阅读解释时</small><strong>嗯，我懂了。</strong><span class="fake-line"></span><span class="fake-line short"></span></div><div class="sheet front"><small>独立作答时</small><strong>…</strong><span class="fake-line short"></span></div><div class="art-caption">THE FEELING OF KNOWING</div></div></div>`;
-if(n===0 && !audience){const art=main.querySelector('.art');art.classList.add('qr-art');art.removeAttribute('aria-hidden');art.innerHTML=`<div class="scan-card"><p class="eyebrow">课堂开场 · 扫码参与</p><img src="experiment-qr.svg" alt="扫码进入开场互动" width="280" height="280"><h3>你觉得，自己学会了吗？</h3><p>用手机独立完成两道小题<br>无需登录 · 约 3–5 分钟</p><a class="audience-link" href="?mode=audience" target="_blank" rel="noopener">在新页面打开观众入口</a></div>`;}
+if(n===0 && !audience){const art=main.querySelector('.art');art.classList.add('qr-art');art.removeAttribute('aria-hidden');art.innerHTML=`<div class="scan-card"><p class="eyebrow">课堂开场 · 扫码参与</p><img src="experiment-qr.png" alt="扫码进入开场互动" width="280" height="280"><h3>你觉得，自己学会了吗？</h3><p>用手机独立完成两道小题<br>无需登录 · 约 3–5 分钟</p><a class="audience-link" href="?mode=audience" target="_blank" rel="noopener">在新页面打开观众入口</a></div>`;}
 if(n===1)main.innerHTML=`<section class="section-head"><p class="eyebrow">先看一段讲解</p><h2>“至少一次”，怎么算？</h2><p>按自己的节奏阅读。看懂后，收起这段解释。</p></section><div class="workspace"><article class="paper"><span class="pill">预设 AI 讲解 · 演示材料</span><h3>连续抛两次公平硬币，至少一次正面的概率。</h3><p>把两次抛掷看作相互独立的事件。“至少一次正面”的反面，是“两次都没有正面”，也就是两次都是反面。</p><p>每次反面的概率是 1/2，两次都是反面的概率是 1/2 × 1/2 = 1/4。从所有可能中减去它，就得到答案。</p><div class="formula">至少一次正面<br>= 1 − 两次都是反面 = 3/4</div></article><aside class="aside"><div class="rule"></div><h3>一种可以复用的思路</h3>先计算“一次都没有”的概率，<br>再用 1 减去它。<p>接下来，你会独立完成两道新题。<br>讲解会暂时收起。</p></aside></div><div class="actions">${button('看懂了，收起讲解','predict')}${button('返回开场','home','secondary')}</div>`;
 if(n===2)main.innerHTML=`<section class="section-head"><p class="eyebrow">作答之前，先做一个预测</p><h2>接下来两题，你能答对几题？</h2><p>凭刚刚的理解作判断。这个预测会在答题后与你的实际表现放在一起。</p></section><div class="prediction"><div class="choices" role="group" aria-label="预测正确题数">${[0,1,2].map(v=>`<button class="choice ${state.prediction===v?'selected':''}" aria-pressed="${state.prediction===v}" data-predict="${v}"><strong>${v} 题</strong><span>${['还没有把握','大概掌握了','可以独立完成'][v]}</span></button>`).join('')}</div><div class="actions">${button('确定，开始答题','test','primary',state.prediction===null)}${button('再读一遍讲解','read','secondary')}</div><p class="note">选择只保留在当前页面中，不上传或收集个人信息。</p></div>`;
 if(n===3){const i=state.answers[0]===null?0:1;main.innerHTML=`<section class="section-head"><p class="eyebrow">独立作答 · 第 ${i+1} 题，共 2 题</p><h2>${questions[i].title}</h2><p>每次投掷相互独立。请选择一个答案。</p></section><div class="question"><div class="options">${questions[i].options.map((v,j)=>`<button class="option" data-answer="${j}" data-question="${i}"><small>${'ABCD'[j]}</small>${v}</button>`).join('')}</div><p class="note">${i===0?'选定后进入下一题，两题完成后一起揭晓。':'选定后揭晓结果。'}</p></div>`}

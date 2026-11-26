@@ -1,5 +1,6 @@
-const experimentLogicSlide = 15.5;
-const mainResultSlides = [13,14,15,experimentLogicSlide,16,17,18,19,20,21,22,23,24];
+const experimentDesignSlide = 15.3;
+const experimentLogicSlide = 15.6;
+const mainResultSlides = [13,14,15,experimentDesignSlide,experimentLogicSlide,16,17,18,19,20,21,22,23,24];
 const mainResultSection = (n) => n <= 14 ? 13 : n <= 18 ? 15 : n <= 20 ? 19 : n === 21 ? 21 : 22;
 const resultTitles = {13:'问卷',15:'实验',19:'访谈',21:'综合讨论',22:'研究总结'};
 const details = (title, body) => `<details class="supplement"><summary>${title}</summary><div>${body}</div></details>`;
@@ -103,36 +104,61 @@ function resultSlide(n, active) {
     + finding(active===0?'三组关联均为正，主分析的 p 值均小于 0.001。报告理解感较高的人，也倾向于报告更多自主检验行为。':'另行排除 19 名九道量表题均选同一分数的参与者后，三组关联仍为正，相关系数有所下降。')
     + details('查看回归、间接关联与量表限制','<p>同时纳入加工流畅性与主观理解感后，两者与自主检验行为仍呈正向统计关联（标准化 β 分别为 0.190、0.403，R² = 0.298）。主样本探索性间接关联为 0.279，Bootstrap 95% CI [0.117, 0.469]。直接关联的 Bootstrap 区间包含 0。</p><p>数据来自同一时间点的自我报告，变量的先后关系仍待检验。主观理解感量表 α = 0.683，且部分题项与加工流畅性重叠。</p>')
     + appendixLink(14);
-  if(n===15) content = lectureHead('实验 · 随机交叉设计','同样的材料，交换学习顺序','28 名大学生每人完成两个模块，共 56 条模块学习记录。四个平衡版本各 7 人。')
+  if(n===15) content = lectureHead('实验 · 目的与核心对比','从自评走向实证：检验 AI 介入时机','问卷仅能反映日常自评关联；本实验引入客观作答表现，检验 AI 介入时机是否影响主观理解感、元认知校准与即时应用成绩。')
     + '<div class="experiment-design"><div><div class="comparison"><div><small>解释优先</small><p>先看 AI 完整解释，再独立尝试。</p></div><div><small>思考优先</small><p>先独立尝试，再看 AI 完整解释。</p></div></div>'
-    + finding('每个模块学 4 分钟。学习后先评理解感、预测能答对几题，再独立完成两道新情境应用题。')
-    + details('查看实验材料与计分','<p>材料是辛普森悖论与基率忽视。相同模块在两种条件下使用同一份标准化解释和独立尝试题。四个版本平衡模块与条件顺序。</p><p>模块 A 第 2 题答案复核为 B。6 名参与者各有 1 题因超时或跳过未答，按 0 分计，保留全部 28 人。</p>')
+    + finding('28 名大学生每人完成<span>辛普森悖论</span>与<span>基率忽视</span>两个模块，共 56 条学习记录；每模块学习 4 分钟。')
     + `</div>
       <aside class="experiment-entry" aria-label="实验演示入口">
-        <img src="experiment-demo-qr.svg" width="492" height="642" alt="你以为你会了 · 演示。扫码选择一种学习顺序。">
-        <a href="./demo/" target="_blank" rel="noopener noreferrer">直接打开实验演示</a>
+        <img src="experiment-demo-qr.png" width="492" height="642" alt="你以为你会了 · 演示。扫码选择一种学习顺序。">
+        <a href="https://ra7bk7fd3jhp.web.glbgpt.app/demo" target="_blank" rel="noopener noreferrer">直接打开实验演示</a>
       </aside>
     </div>`;
-  if(n===experimentLogicSlide) content = lectureHead('实验 · 设计逻辑','怎样比较两种学习顺序？','我们想知道：先看 AI 解释，会不会更容易高估自己能答对几题？') + `
-    <ol class="experiment-flow" aria-label="实验设计流程">
-      <li>
-        <h3>每个人体验两种顺序</h3>
-        <p>28 人各学两个模块。四个随机分配的版本交叉平衡知识模块与学习顺序，减少材料难度和先后练习的影响。</p>
-        <div class="experiment-branches">
-          <div><strong>解释优先</strong><span>先看 AI 解释，再独立尝试</span></div>
-          <div><strong>思考优先</strong><span>先独立尝试，再看 AI 解释</span></div>
+  if(n===experimentDesignSlide) content = lectureHead('实验 · 随机交叉与变量控制','怎样排除难度与顺序干扰？','采用 2×2 被试内随机交叉设计，将 28 名参与者均衡分配至四个版本（每组 7 人）。')
+    + `<div class="exp-balance-wrap">
+      ${resultTable(['版本','人数','第一模块','第二模块'],[
+        ['V1','7 人','辛普森悖论（解释优先）','基率忽视（思考优先）'],
+        ['V2','7 人','辛普森悖论（思考优先）','基率忽视（解释优先）'],
+        ['V3','7 人','基率忽视（解释优先）','辛普森悖论（思考优先）'],
+        ['V4','7 人','基率忽视（思考优先）','辛普森悖论（解释优先）']
+      ])}
+    </div>
+    <div class="exp-control-grid">
+      <article><h3>被试内交叉</h3><p>每人体验两种顺序，消除个体基础差异；四版本抵消题目难度与序列效应。</p></article>
+      <article><h3>标准化 AI 文本</h3><p>固定文本替代自由对话，且调整解释参数，不直接给出尝试题答案。</p></article>
+      <article><h3>严格盲测与计时</h3><p>每模块限定 4 分钟；先预测后作答，测试期间不可回看解释材料。</p></article>
+    </div>`
+    + details('查看数据清洗与计分细节','<p>模块 A 第 2 题答案复核为 B。6 名参与者各有 1 题因超时或跳过未答，均按 0 分计入并保留全部 28 人。</p>');
+  if(n===experimentLogicSlide) content = lectureHead('实验 · 流程与分析逻辑','单模块流程与元认知校准检验','两种顺序最终汇合至同一套盲测与客观测验，检验学习顺序是否改变校准偏差。') + `
+    <div class="exp-timeline" aria-label="单模块实验流程">
+      <div class="exp-tracks">
+        <div class="exp-track">
+          <span class="exp-track-tag">解释优先</span>
+          <div class="exp-step"><strong>AI 完整解释</strong><small>2 分钟</small></div>
+          <span class="exp-arrow" aria-hidden="true">→</span>
+          <div class="exp-step"><strong>独立尝试</strong><small>2 分钟</small></div>
         </div>
-        <p class="experiment-control">同一模块使用相同的解释和练习题，每个模块学习 4 分钟。</p>
-      </li>
-      <li>
-        <h3>先自评和预测，再独立答题</h3>
-        <p>先评价理解感（1–7 分），再预测能答对几题，最后独立完成两道新情境应用题。</p>
-      </li>
-      <li>
-        <h3>用实际表现核对预测</h3>
-        <p>预测答对题数减去实际答对题数，差值为正表示高估。对每人两种顺序下的结果做配对比较。</p>
-      </li>
-    </ol>`;
+        <div class="exp-track">
+          <span class="exp-track-tag">思考优先</span>
+          <div class="exp-step"><strong>独立尝试</strong><small>2 分钟</small></div>
+          <span class="exp-arrow" aria-hidden="true">→</span>
+          <div class="exp-step"><strong>AI 完整解释</strong><small>2 分钟</small></div>
+        </div>
+      </div>
+      <span class="exp-converge" aria-hidden="true">→</span>
+      <div class="exp-measure">
+        <div class="exp-step exp-step--highlight"><strong>盲测自评</strong><small>1–7 分理解感 + 0–2 题预测</small></div>
+        <span class="exp-arrow" aria-hidden="true">→</span>
+        <div class="exp-step exp-step--highlight"><strong>独立作答</strong><small>2 道新情境应用题</small></div>
+      </div>
+    </div>
+    <div class="exp-metrics-grid">
+      <article><h3>预测偏差（预计 − 实际）</h3><p>检验哪种学习顺序更容易出现高估或低估。</p></article>
+      <article><h3>绝对校准误差（|预计 − 实际|）</h3><p>检验哪种顺序的考前预测更贴近真实水平。</p></article>
+      <article><h3>双侧配对 t 检验</h3><p>结合 95% CI 与效应量 dz，检验个体差值是否显著而非随机波动。</p></article>
+    </div>
+    <div class="exp-demo-bar">
+      <a class="exp-demo-btn" href="https://ra7bk7fd3jhp.web.glbgpt.app/demo" target="_blank" rel="noopener noreferrer">打开实验演示页面 ↗</a>
+    </div>`;
   if(n===16) {
     const m = metrics[active];
     content = lectureHead('实验 · 28 人配对比较','先看解释是否更容易高估？','两种顺序的实际成绩持平，预测偏差的差异也未达到统计显著。')
