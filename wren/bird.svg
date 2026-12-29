@@ -1,0 +1,5 @@
+<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+<g stroke="#d8d5cc" fill="none" stroke-width="2" stroke-linejoin="round">
+<circle cx="80" cy="80" r="76"/><circle cx="80" cy="80" r="71"/>
+<path d="M24 48L57 64Q74 63 90 50Q105 34 116 48L130 51L116 54Q103 60 102 73Q92 98 65 84L48 70ZM48 70Q63 52 87 63Q72 78 48 70ZM68 86L63 95M84 87L89 96M31 88Q78 105 128 87M52 94Q40 78 34 80Q42 94 52 94M103 94Q117 78 124 79Q118 91 103 94M58 96L44 105M98 95L114 105"/>
+<circle cx="107" cy="48" r="1.4"/></g><text x="80" y="127" font-family="Georgia,serif" font-size="24" font-style="italic" text-anchor="middle" fill="#d8d5cc">wren</text></svg>
