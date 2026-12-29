@@ -99,7 +99,7 @@ if(list){
   if(location.hash==='#videos') filterBy('视频作品');
   if(location.hash==='#ai') filterBy('AI 影像实验');
 }
-const videos=document.querySelectorAll('video');
+const videos=document.querySelectorAll('video:not(.recap)');
 for(const video of videos){
   if(matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0){
     const frame=document.createElement('div');
